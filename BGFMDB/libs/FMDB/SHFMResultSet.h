@@ -14,19 +14,19 @@ NS_ASSUME_NONNULL_BEGIN
 #endif
 #endif
 
-@class FMDatabase;
-@class FMStatement;
+@class SHFMDatabase;
+@class SHFMStatement;
 
-/** Represents the results of executing a query on an `<FMDatabase>`.
+/** Represents the results of executing a query on an `<SHFMDatabase>`.
  
  ### See also
  
- - `<FMDatabase>`
+ - `<SHFMDatabase>`
  */
 
-@interface FMResultSet : NSObject
+@interface SHFMResultSet : NSObject
 
-@property (nonatomic, retain, nullable) FMDatabase *parentDB;
+@property (nonatomic, retain, nullable) SHFMDatabase *parentDB;
 
 ///-----------------
 /// @name Properties
@@ -40,24 +40,24 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property (readonly) NSMutableDictionary *columnNameToIndexMap;
 
-/** `FMStatement` used by result set. */
+/** `SHFMStatement` used by result set. */
 
-@property (atomic, retain, nullable) FMStatement *statement;
+@property (atomic, retain, nullable) SHFMStatement *statement;
 
 ///------------------------------------
 /// @name Creating and closing database
 ///------------------------------------
 
-/** Create result set from `<FMStatement>`
+/** Create result set from `<SHFMStatement>`
  
- @param statement A `<FMStatement>` to be performed
+ @param statement A `<SHFMStatement>` to be performed
  
- @param aDB A `<FMDatabase>` to be used
+ @param aDB A `<SHFMDatabase>` to be used
  
- @return A `FMResultSet` on success; `nil` on failure
+ @return A `SHFMResultSet` on success; `nil` on failure
  */
 
-+ (instancetype)resultSetWithStatement:(FMStatement *)statement usingParentDatabase:(FMDatabase*)aDB;
++ (instancetype)resultSetWithStatement:(SHFMStatement *)statement usingParentDatabase:(SHFMDatabase*)aDB;
 
 /** Close result set */
 

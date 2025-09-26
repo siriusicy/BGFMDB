@@ -1,24 +1,24 @@
 //
-//  FMDatabaseAdditions.h
-//  fmdb
+//  SHFMDatabaseAdditions.h
+//  shfmdb
 //
 //  Created by August Mueller on 10/30/05.
 //  Copyright 2005 Flying Meat Inc.. All rights reserved.
 //
 
 #import <Foundation/Foundation.h>
-#import "FMDatabase.h"
+#import "SHFMDatabase.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
-/** Category of additions for `<FMDatabase>` class.
+/** Category of additions for `<SHFMDatabase>` class.
  
  ### See also
 
- - `<FMDatabase>`
+ - `<SHFMDatabase>`
  */
 
-@interface FMDatabase (FMDatabaseAdditions)
+@interface SHFMDatabase (SHFMDatabaseAdditions)
 
 ///----------------------------------------
 /// @name Return results of SQL to variable
@@ -137,12 +137,12 @@ NS_ASSUME_NONNULL_BEGIN
  - `rootpage` - The page number of the root b-tree page for tables and indices
  - `sql` - The SQL that created the entity
 
- @return `FMResultSet` of schema; `nil` on error.
+ @return `SHFMResultSet` of schema; `nil` on error.
  
  @see [SQLite File Format](http://www.sqlite.org/fileformat.html)
  */
 
-- (FMResultSet *)getSchema;
+- (SHFMResultSet *)getSchema;
 
 /** The schema of the database.
 
@@ -161,12 +161,12 @@ NS_ASSUME_NONNULL_BEGIN
 
  @param tableName The name of the table for whom the schema will be returned.
  
- @return `FMResultSet` of schema; `nil` on error.
+ @return `SHFMResultSet` of schema; `nil` on error.
  
  @see [table_info](http://www.sqlite.org/pragma.html#pragma_table_info)
  */
 
-- (FMResultSet*)getTableSchema:(NSString*)tableName;
+- (SHFMResultSet*)getTableSchema:(NSString*)tableName;
 
 /** Test to see if particular column exists for particular table in database
  

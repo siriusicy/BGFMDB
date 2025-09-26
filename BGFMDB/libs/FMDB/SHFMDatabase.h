@@ -1,36 +1,36 @@
 #import <Foundation/Foundation.h>
-#import "FMResultSet.h"
-#import "FMDatabasePool.h"
+#import "SHFMResultSet.h"
+#import "SHFMDatabasePool.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
 #if ! __has_feature(objc_arc)
-    #define FMDBAutorelease(__v) ([__v autorelease]);
-    #define FMDBReturnAutoreleased FMDBAutorelease
+    #define SHFMDBAutorelease(__v) ([__v autorelease]);
+    #define SHFMDBReturnAutoreleased SHFMDBAutorelease
 
-    #define FMDBRetain(__v) ([__v retain]);
-    #define FMDBReturnRetained FMDBRetain
+    #define SHFMDBRetain(__v) ([__v retain]);
+    #define SHFMDBReturnRetained SHFMDBRetain
 
-    #define FMDBRelease(__v) ([__v release]);
+    #define SHFMDBRelease(__v) ([__v release]);
 
-    #define FMDBDispatchQueueRelease(__v) (dispatch_release(__v));
+    #define SHFMDBDispatchQueueRelease(__v) (dispatch_release(__v));
 #else
     // -fobjc-arc
-    #define FMDBAutorelease(__v)
-    #define FMDBReturnAutoreleased(__v) (__v)
+    #define SHFMDBAutorelease(__v)
+    #define SHFMDBReturnAutoreleased(__v) (__v)
 
-    #define FMDBRetain(__v)
-    #define FMDBReturnRetained(__v) (__v)
+    #define SHFMDBRetain(__v)
+    #define SHFMDBReturnRetained(__v) (__v)
 
-    #define FMDBRelease(__v)
+    #define SHFMDBRelease(__v)
 
 // If OS_OBJECT_USE_OBJC=1, then the dispatch objects will be treated like ObjC objects
 // and will participate in ARC.
 // See the section on "Dispatch Queues and Automatic Reference Counting" in "Grand Central Dispatch (GCD) Reference" for details. 
     #if OS_OBJECT_USE_OBJC
-        #define FMDBDispatchQueueRelease(__v)
+        #define SHFMDBDispatchQueueRelease(__v)
     #else
-        #define FMDBDispatchQueueRelease(__v) (dispatch_release(__v));
+        #define SHFMDBDispatchQueueRelease(__v) (dispatch_release(__v));
     #endif
 #endif
 
@@ -39,31 +39,31 @@ NS_ASSUME_NONNULL_BEGIN
 #endif
 
 
-typedef int(^FMDBExecuteStatementsCallbackBlock)(NSDictionary *resultsDictionary);
+typedef int(^SHFMDBExecuteStatementsCallbackBlock)(NSDictionary *resultsDictionary);
 
 
 /** A SQLite ([http://sqlite.org/](http://sqlite.org/)) Objective-C wrapper.
  
  ### Usage
- The three main classes in FMDB are:
+ The three main classes in SHFMDB are:
 
- - `FMDatabase` - Represents a single SQLite database.  Used for executing SQL statements.
- - `<FMResultSet>` - Represents the results of executing a query on an `FMDatabase`.
- - `<FMDatabaseQueue>` - If you want to perform queries and updates on multiple threads, you'll want to use this class.
+ - `SHFMDatabase` - Represents a single SQLite database.  Used for executing SQL statements.
+ - `<SHFMResultSet>` - Represents the results of executing a query on an `SHFMDatabase`.
+ - `<SHFMDatabaseQueue>` - If you want to perform queries and updates on multiple threads, you'll want to use this class.
 
  ### See also
  
- - `<FMDatabasePool>` - A pool of `FMDatabase` objects.
- - `<FMStatement>` - A wrapper for `sqlite_stmt`.
+ - `<SHFMDatabasePool>` - A pool of `SHFMDatabase` objects.
+ - `<SHFMStatement>` - A wrapper for `sqlite_stmt`.
  
  ### External links
  
- - [FMDB on GitHub](https://github.com/ccgus/fmdb) including introductory documentation
+ - [SHFMDB on GitHub](https://github.com/ccgus/fmdb) including introductory documentation
  - [SQLite web site](http://sqlite.org/)
- - [FMDB mailing list](http://groups.google.com/group/fmdb)
+ - [SHFMDB mailing list](http://groups.google.com/group/fmdb)
  - [SQLite FAQ](http://www.sqlite.org/faq.html)
  
- @warning Do not instantiate a single `FMDatabase` object and use it across multiple threads. Instead, use `<FMDatabaseQueue>`.
+ @warning Do not instantiate a single `SHFMDatabase` object and use it across multiple threads. Instead, use `<SHFMDatabaseQueue>`.
 
  */
 
@@ -71,7 +71,7 @@ typedef int(^FMDBExecuteStatementsCallbackBlock)(NSDictionary *resultsDictionary
 #pragma clang diagnostic ignored "-Wobjc-interface-ivars"
 
 
-@interface FMDatabase : NSObject
+@interface SHFMDatabase : NSObject
 
 ///-----------------
 /// @name Properties
@@ -101,111 +101,111 @@ typedef int(^FMDBExecuteStatementsCallbackBlock)(NSDictionary *resultsDictionary
 /// @name Initialization
 ///---------------------
 
-/** Create a `FMDatabase` object.
+/** Create a `SHFMDatabase` object.
  
- An `FMDatabase` is created with a path to a SQLite database file.  This path can be one of these three:
+ An `SHFMDatabase` is created with a path to a SQLite database file.  This path can be one of these three:
 
  1. A file system path.  The file does not have to exist on disk.  If it does not exist, it is created for you.
- 2. An empty string (`@""`).  An empty database is created at a temporary location.  This database is deleted with the `FMDatabase` connection is closed.
- 3. `nil`.  An in-memory database is created.  This database will be destroyed with the `FMDatabase` connection is closed.
+ 2. An empty string (`@""`).  An empty database is created at a temporary location.  This database is deleted with the `SHFMDatabase` connection is closed.
+ 3. `nil`.  An in-memory database is created.  This database will be destroyed with the `SHFMDatabase` connection is closed.
 
  For example, to create/open a database in your Mac OS X `tmp` folder:
 
-    FMDatabase *db = [FMDatabase databaseWithPath:@"/tmp/tmp.db"];
+    SHFMDatabase *db = [SHFMDatabase databaseWithPath:@"/tmp/tmp.db"];
 
  Or, in iOS, you might open a database in the app's `Documents` directory:
 
     NSString *docsPath = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES)[0];
     NSString *dbPath   = [docsPath stringByAppendingPathComponent:@"test.db"];
-    FMDatabase *db     = [FMDatabase databaseWithPath:dbPath];
+    SHFMDatabase *db     = [SHFMDatabase databaseWithPath:dbPath];
 
  (For more information on temporary and in-memory databases, read the sqlite documentation on the subject: [http://www.sqlite.org/inmemorydb.html](http://www.sqlite.org/inmemorydb.html))
 
  @param inPath Path of database file
 
- @return `FMDatabase` object if successful; `nil` if failure.
+ @return `SHFMDatabase` object if successful; `nil` if failure.
 
  */
 
 + (instancetype)databaseWithPath:(NSString * _Nullable)inPath;
 
-/** Create a `FMDatabase` object.
+/** Create a `SHFMDatabase` object.
  
- An `FMDatabase` is created with a path to a SQLite database file.  This path can be one of these three:
+ An `SHFMDatabase` is created with a path to a SQLite database file.  This path can be one of these three:
  
  1. A file system URL.  The file does not have to exist on disk.  If it does not exist, it is created for you.
- 2. `nil`.  An in-memory database is created.  This database will be destroyed with the `FMDatabase` connection is closed.
+ 2. `nil`.  An in-memory database is created.  This database will be destroyed with the `SHFMDatabase` connection is closed.
  
  For example, to create/open a database in your Mac OS X `tmp` folder:
  
-    FMDatabase *db = [FMDatabase databaseWithPath:@"/tmp/tmp.db"];
+    SHFMDatabase *db = [SHFMDatabase databaseWithPath:@"/tmp/tmp.db"];
  
  Or, in iOS, you might open a database in the app's `Documents` directory:
  
     NSString *docsPath = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES)[0];
     NSString *dbPath   = [docsPath stringByAppendingPathComponent:@"test.db"];
-    FMDatabase *db     = [FMDatabase databaseWithPath:dbPath];
+    SHFMDatabase *db     = [SHFMDatabase databaseWithPath:dbPath];
  
  (For more information on temporary and in-memory databases, read the sqlite documentation on the subject: [http://www.sqlite.org/inmemorydb.html](http://www.sqlite.org/inmemorydb.html))
  
  @param url The local file URL (not remote URL) of database file
  
- @return `FMDatabase` object if successful; `nil` if failure.
+ @return `SHFMDatabase` object if successful; `nil` if failure.
  
  */
 
 + (instancetype)databaseWithURL:(NSURL * _Nullable)url;
 
-/** Initialize a `FMDatabase` object.
+/** Initialize a `SHFMDatabase` object.
  
- An `FMDatabase` is created with a path to a SQLite database file.  This path can be one of these three:
+ An `SHFMDatabase` is created with a path to a SQLite database file.  This path can be one of these three:
 
  1. A file system path.  The file does not have to exist on disk.  If it does not exist, it is created for you.
- 2. An empty string (`@""`).  An empty database is created at a temporary location.  This database is deleted with the `FMDatabase` connection is closed.
- 3. `nil`.  An in-memory database is created.  This database will be destroyed with the `FMDatabase` connection is closed.
+ 2. An empty string (`@""`).  An empty database is created at a temporary location.  This database is deleted with the `SHFMDatabase` connection is closed.
+ 3. `nil`.  An in-memory database is created.  This database will be destroyed with the `SHFMDatabase` connection is closed.
 
  For example, to create/open a database in your Mac OS X `tmp` folder:
 
-    FMDatabase *db = [FMDatabase databaseWithPath:@"/tmp/tmp.db"];
+    SHFMDatabase *db = [SHFMDatabase databaseWithPath:@"/tmp/tmp.db"];
 
  Or, in iOS, you might open a database in the app's `Documents` directory:
 
     NSString *docsPath = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES)[0];
     NSString *dbPath   = [docsPath stringByAppendingPathComponent:@"test.db"];
-    FMDatabase *db     = [FMDatabase databaseWithPath:dbPath];
+    SHFMDatabase *db     = [SHFMDatabase databaseWithPath:dbPath];
 
  (For more information on temporary and in-memory databases, read the sqlite documentation on the subject: [http://www.sqlite.org/inmemorydb.html](http://www.sqlite.org/inmemorydb.html))
 
  @param path Path of database file.
  
- @return `FMDatabase` object if successful; `nil` if failure.
+ @return `SHFMDatabase` object if successful; `nil` if failure.
 
  */
 
 - (instancetype)initWithPath:(NSString * _Nullable)path;
 
-/** Initialize a `FMDatabase` object.
+/** Initialize a `SHFMDatabase` object.
  
- An `FMDatabase` is created with a local file URL to a SQLite database file.  This path can be one of these three:
+ An `SHFMDatabase` is created with a local file URL to a SQLite database file.  This path can be one of these three:
  
  1. A file system URL.  The file does not have to exist on disk.  If it does not exist, it is created for you.
- 2. `nil`.  An in-memory database is created.  This database will be destroyed with the `FMDatabase` connection is closed.
+ 2. `nil`.  An in-memory database is created.  This database will be destroyed with the `SHFMDatabase` connection is closed.
  
  For example, to create/open a database in your Mac OS X `tmp` folder:
  
- FMDatabase *db = [FMDatabase databaseWithPath:@"/tmp/tmp.db"];
+ SHFMDatabase *db = [SHFMDatabase databaseWithPath:@"/tmp/tmp.db"];
  
  Or, in iOS, you might open a database in the app's `Documents` directory:
  
  NSString *docsPath = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES)[0];
  NSString *dbPath   = [docsPath stringByAppendingPathComponent:@"test.db"];
- FMDatabase *db     = [FMDatabase databaseWithPath:dbPath];
+ SHFMDatabase *db     = [SHFMDatabase databaseWithPath:dbPath];
  
  (For more information on temporary and in-memory databases, read the sqlite documentation on the subject: [http://www.sqlite.org/inmemorydb.html](http://www.sqlite.org/inmemorydb.html))
  
  @param url The file `NSURL` of database file.
  
- @return `FMDatabase` object if successful; `nil` if failure.
+ @return `SHFMDatabase` object if successful; `nil` if failure.
  
  */
 
@@ -511,7 +511,7 @@ typedef int(^FMDBExecuteStatementsCallbackBlock)(NSDictionary *resultsDictionary
 
  */
 
-- (BOOL)executeStatements:(NSString *)sql withResultBlock:(__attribute__((noescape)) FMDBExecuteStatementsCallbackBlock _Nullable)block;
+- (BOOL)executeStatements:(NSString *)sql withResultBlock:(__attribute__((noescape)) SHFMDBExecuteStatementsCallbackBlock _Nullable)block;
 
 /** Last insert rowid
  
@@ -546,9 +546,9 @@ typedef int(^FMDBExecuteStatementsCallbackBlock)(NSDictionary *resultsDictionary
 
 /** Execute select statement
 
- Executing queries returns an `<FMResultSet>` object if successful, and `nil` upon failure.  Like executing updates, there is a variant that accepts an `NSError **` parameter.  Otherwise you should use the `<lastErrorMessage>` and `<lastErrorMessage>` methods to determine why a query failed.
- 
- In order to iterate through the results of your query, you use a `while()` loop.  You also need to "step" (via `<[FMResultSet next]>`) from one record to the other.
+ Executing queries returns an `<SHFMResultSet>` object if successful, and `nil` upon failure.  Like executing updates, there is a variant that accepts an `NSError **` parameter.  Otherwise you should use the `<lastErrorMessage>` and `<lastErrorMessage>` methods to determine why a query failed.
+
+ In order to iterate through the results of your query, you use a `while()` loop.  You also need to "step" (via `<[SHFMResultSet next]>`) from one record to the other.
  
  This method employs [`sqlite3_bind`](http://sqlite.org/c3ref/bind_blob.html) for any optional value parameters. This  properly escapes any characters that need escape sequences (e.g. quotation marks), which eliminates simple SQL errors as well as protects against SQL injection attacks. This method natively handles `NSString`, `NSNumber`, `NSNull`, `NSDate`, and `NSData` objects. All other object types will be interpreted as text values using the object's `description` method.
 
@@ -556,32 +556,32 @@ typedef int(^FMDBExecuteStatementsCallbackBlock)(NSDictionary *resultsDictionary
 
  @param ... Optional parameters to bind to `?` placeholders in the SQL statement. These should be Objective-C objects (e.g. `NSString`, `NSNumber`, etc.), not fundamental C data types (e.g. `int`, `char *`, etc.).
 
- @return A `<FMResultSet>` for the result set upon success; `nil` upon failure. If failed, you can call `<lastError>`, `<lastErrorCode>`, or `<lastErrorMessage>` for diagnostic information regarding the failure.
+ @return A `<SHFMResultSet>` for the result set upon success; `nil` upon failure. If failed, you can call `<lastError>`, `<lastErrorCode>`, or `<lastErrorMessage>` for diagnostic information regarding the failure.
  
- @see FMResultSet
- @see [`FMResultSet next`](<[FMResultSet next]>)
+ @see SHFMResultSet
+ @see [`SHFMResultSet next`](<[SHFMResultSet next]>)
  @see [`sqlite3_bind`](http://sqlite.org/c3ref/bind_blob.html)
  
  @note You cannot use this method from Swift due to incompatibilities between Swift and Objective-C variadic implementations. Consider using `<executeQuery:values:>` instead.
  */
 
-- (FMResultSet * _Nullable)executeQuery:(NSString*)sql, ...;
+- (SHFMResultSet * _Nullable)executeQuery:(NSString*)sql, ...;
 
 /** Execute select statement
 
- Executing queries returns an `<FMResultSet>` object if successful, and `nil` upon failure.  Like executing updates, there is a variant that accepts an `NSError **` parameter.  Otherwise you should use the `<lastErrorMessage>` and `<lastErrorMessage>` methods to determine why a query failed.
- 
- In order to iterate through the results of your query, you use a `while()` loop.  You also need to "step" (via `<[FMResultSet next]>`) from one record to the other.
+ Executing queries returns an `<SHFMResultSet>` object if successful, and `nil` upon failure.  Like executing updates, there is a variant that accepts an `NSError **` parameter.  Otherwise you should use the `<lastErrorMessage>` and `<lastErrorMessage>` methods to determine why a query failed.
+
+ In order to iterate through the results of your query, you use a `while()` loop.  You also need to "step" (via `<[SHFMResultSet next]>`) from one record to the other.
  
  @param format The SQL to be performed, with `printf`-style escape sequences.
 
  @param ... Optional parameters to bind to use in conjunction with the `printf`-style escape sequences in the SQL statement.
 
- @return A `<FMResultSet>` for the result set upon success; `nil` upon failure. If failed, you can call `<lastError>`, `<lastErrorCode>`, or `<lastErrorMessage>` for diagnostic information regarding the failure.
+ @return A `<SHFMResultSet>` for the result set upon success; `nil` upon failure. If failed, you can call `<lastError>`, `<lastErrorCode>`, or `<lastErrorMessage>` for diagnostic information regarding the failure.
 
  @see executeQuery:
- @see FMResultSet
- @see [`FMResultSet next`](<[FMResultSet next]>)
+ @see SHFMResultSet
+ @see [`SHFMResultSet next`](<[SHFMResultSet next]>)
 
  @note This method does not technically perform a traditional printf-style replacement. What this method actually does is replace the printf-style percent sequences with a SQLite `?` placeholder, and then bind values to that placeholder. Thus the following command
  
@@ -595,38 +595,38 @@ typedef int(^FMDBExecuteStatementsCallbackBlock)(NSDictionary *resultsDictionary
  
  */
 
-- (FMResultSet * _Nullable)executeQueryWithFormat:(NSString*)format, ... NS_FORMAT_FUNCTION(1,2);
+- (SHFMResultSet * _Nullable)executeQueryWithFormat:(NSString*)format, ... NS_FORMAT_FUNCTION(1,2);
 
 /** Execute select statement
 
- Executing queries returns an `<FMResultSet>` object if successful, and `nil` upon failure.  Like executing updates, there is a variant that accepts an `NSError **` parameter.  Otherwise you should use the `<lastErrorMessage>` and `<lastErrorMessage>` methods to determine why a query failed.
- 
- In order to iterate through the results of your query, you use a `while()` loop.  You also need to "step" (via `<[FMResultSet next]>`) from one record to the other.
+ Executing queries returns an `<SHFMResultSet>` object if successful, and `nil` upon failure.  Like executing updates, there is a variant that accepts an `NSError **` parameter.  Otherwise you should use the `<lastErrorMessage>` and `<lastErrorMessage>` methods to determine why a query failed.
+
+ In order to iterate through the results of your query, you use a `while()` loop.  You also need to "step" (via `<[SHFMResultSet next]>`) from one record to the other.
  
  @param sql The SELECT statement to be performed, with optional `?` placeholders.
 
  @param arguments A `NSArray` of objects to be used when binding values to the `?` placeholders in the SQL statement.
 
- @return A `<FMResultSet>` for the result set upon success; `nil` upon failure. If failed, you can call `<lastError>`, `<lastErrorCode>`, or `<lastErrorMessage>` for diagnostic information regarding the failure.
+ @return A `<SHFMResultSet>` for the result set upon success; `nil` upon failure. If failed, you can call `<lastError>`, `<lastErrorCode>`, or `<lastErrorMessage>` for diagnostic information regarding the failure.
 
  @see -executeQuery:values:error:
- @see FMResultSet
- @see [`FMResultSet next`](<[FMResultSet next]>)
+ @see SHFMResultSet
+ @see [`SHFMResultSet next`](<[SHFMResultSet next]>)
  */
 
-- (FMResultSet * _Nullable)executeQuery:(NSString *)sql withArgumentsInArray:(NSArray *)arguments;
+- (SHFMResultSet * _Nullable)executeQuery:(NSString *)sql withArgumentsInArray:(NSArray *)arguments;
 
 /** Execute select statement
  
- Executing queries returns an `<FMResultSet>` object if successful, and `nil` upon failure.  Like executing updates, there is a variant that accepts an `NSError **` parameter.  Otherwise you should use the `<lastErrorMessage>` and `<lastErrorMessage>` methods to determine why a query failed.
- 
- In order to iterate through the results of your query, you use a `while()` loop.  You also need to "step" (via `<[FMResultSet next]>`) from one record to the other.
+ Executing queries returns an `<SHFMResultSet>` object if successful, and `nil` upon failure.  Like executing updates, there is a variant that accepts an `NSError **` parameter.  Otherwise you should use the `<lastErrorMessage>` and `<lastErrorMessage>` methods to determine why a query failed.
+
+ In order to iterate through the results of your query, you use a `while()` loop.  You also need to "step" (via `<[SHFMResultSet next]>`) from one record to the other.
  
  This is similar to `<executeQuery:withArgumentsInArray:>`, except that this also accepts a pointer to a `NSError` pointer, so that errors can be returned.
  
  In Swift, this throws errors, as if it were defined as follows:
  
- `func executeQuery(sql: String, values: [Any]?) throws  -> FMResultSet!`
+ `func executeQuery(sql: String, values: [Any]?) throws  -> SHFMResultSet!`
 
  @param sql The SELECT statement to be performed, with optional `?` placeholders.
  
@@ -634,38 +634,38 @@ typedef int(^FMDBExecuteStatementsCallbackBlock)(NSDictionary *resultsDictionary
 
  @param error A `NSError` object to receive any error object (if any).
 
- @return A `<FMResultSet>` for the result set upon success; `nil` upon failure. If failed, you can call `<lastError>`, `<lastErrorCode>`, or `<lastErrorMessage>` for diagnostic information regarding the failure.
- 
- @see FMResultSet
- @see [`FMResultSet next`](<[FMResultSet next]>)
+ @return A `<SHFMResultSet>` for the result set upon success; `nil` upon failure. If failed, you can call `<lastError>`, `<lastErrorCode>`, or `<lastErrorMessage>` for diagnostic information regarding the failure.
+
+ @see SHFMResultSet
+ @see [`SHFMResultSet next`](<[SHFMResultSet next]>)
  
  @note When called from Swift, only use the first two parameters, `sql` and `values`. This but throws the error.
 
  */
 
-- (FMResultSet * _Nullable)executeQuery:(NSString *)sql values:(NSArray * _Nullable)values error:(NSError * _Nullable __autoreleasing *)error;
+- (SHFMResultSet * _Nullable)executeQuery:(NSString *)sql values:(NSArray * _Nullable)values error:(NSError * _Nullable __autoreleasing *)error;
 
 /** Execute select statement
 
- Executing queries returns an `<FMResultSet>` object if successful, and `nil` upon failure.  Like executing updates, there is a variant that accepts an `NSError **` parameter.  Otherwise you should use the `<lastErrorMessage>` and `<lastErrorMessage>` methods to determine why a query failed.
- 
- In order to iterate through the results of your query, you use a `while()` loop.  You also need to "step" (via `<[FMResultSet next]>`) from one record to the other.
+ Executing queries returns an `<SHFMResultSet>` object if successful, and `nil` upon failure.  Like executing updates, there is a variant that accepts an `NSError **` parameter.  Otherwise you should use the `<lastErrorMessage>` and `<lastErrorMessage>` methods to determine why a query failed.
+
+ In order to iterate through the results of your query, you use a `while()` loop.  You also need to "step" (via `<[SHFMResultSet next]>`) from one record to the other.
  
  @param sql The SELECT statement to be performed, with optional `?` placeholders.
 
  @param arguments A `NSDictionary` of objects keyed by column names that will be used when binding values to the `?` placeholders in the SQL statement.
 
- @return A `<FMResultSet>` for the result set upon success; `nil` upon failure. If failed, you can call `<lastError>`, `<lastErrorCode>`, or `<lastErrorMessage>` for diagnostic information regarding the failure.
+ @return A `<SHFMResultSet>` for the result set upon success; `nil` upon failure. If failed, you can call `<lastError>`, `<lastErrorCode>`, or `<lastErrorMessage>` for diagnostic information regarding the failure.
 
- @see FMResultSet
- @see [`FMResultSet next`](<[FMResultSet next]>)
+ @see SHFMResultSet
+ @see [`SHFMResultSet next`](<[SHFMResultSet next]>)
  */
 
-- (FMResultSet * _Nullable)executeQuery:(NSString *)sql withParameterDictionary:(NSDictionary * _Nullable)arguments;
+- (SHFMResultSet * _Nullable)executeQuery:(NSString *)sql withParameterDictionary:(NSDictionary * _Nullable)arguments;
 
 
 // Documentation forthcoming.
-- (FMResultSet * _Nullable)executeQuery:(NSString *)sql withVAList:(va_list)args;
+- (SHFMResultSet * _Nullable)executeQuery:(NSString *)sql withVAList:(va_list)args;
 
 ///-------------------
 /// @name Transactions
@@ -1010,9 +1010,9 @@ typedef int(^FMDBExecuteStatementsCallbackBlock)(NSDictionary *resultsDictionary
 + (NSString*)sqliteLibVersion;
 
 
-+ (NSString*)FMDBUserVersion;
++ (NSString*)SHFMDBUserVersion;
 
-+ (SInt32)FMDBVersion;
++ (SInt32)SHFMDBVersion;
 
 
 ///------------------------
@@ -1038,7 +1038,7 @@ typedef int(^FMDBExecuteStatementsCallbackBlock)(NSDictionary *resultsDictionary
         [self.db resultString:result context:context];
     }];
 
-    FMResultSet *rs = [db executeQuery:@"SELECT * FROM employees WHERE RemoveDiacritics(first_name) LIKE 'jose'"];
+    SHFMResultSet *rs = [db executeQuery:@"SELECT * FROM employees WHERE RemoveDiacritics(first_name) LIKE 'jose'"];
     NSAssert(rs, @"Error %@", [db lastErrorMessage]);
  
  @param name Name of function.
@@ -1221,7 +1221,7 @@ typedef NS_ENUM(int, SqliteValueType) {
  
  Example:
 
-    myDB.dateFormat = [FMDatabase storeableDateFormat:@"yyyy-MM-dd HH:mm:ss"];
+    myDB.dateFormat = [SHFMDatabase storeableDateFormat:@"yyyy-MM-dd HH:mm:ss"];
 
  @param format A valid NSDateFormatter format string.
  
@@ -1233,7 +1233,7 @@ typedef NS_ENUM(int, SqliteValueType) {
  @see stringFromDate:
  @see storeableDateFormat:
 
- @warning Note that `NSDateFormatter` is not thread-safe, so the formatter generated by this method should be assigned to only one FMDB instance and should not be used for other purposes.
+ @warning Note that `NSDateFormatter` is not thread-safe, so the formatter generated by this method should be assigned to only one SHFMDB instance and should not be used for other purposes.
 
  */
 
@@ -1254,7 +1254,7 @@ typedef NS_ENUM(int, SqliteValueType) {
 
 /** Set to a date formatter to use string dates with sqlite instead of the default UNIX timestamps.
  
- @param format Set to nil to use UNIX timestamps. Defaults to nil. Should be set using a formatter generated using FMDatabase::storeableDateFormat.
+ @param format Set to nil to use UNIX timestamps. Defaults to nil. Should be set using a formatter generated using SHFMDatabase::storeableDateFormat.
  
  @see hasDateFormatter
  @see setDateFormat:
@@ -1262,7 +1262,7 @@ typedef NS_ENUM(int, SqliteValueType) {
  @see stringFromDate:
  @see storeableDateFormat:
  
- @warning Note there is no direct getter for the `NSDateFormatter`, and you should not use the formatter you pass to FMDB for other purposes, as `NSDateFormatter` is not thread-safe.
+ @warning Note there is no direct getter for the `NSDateFormatter`, and you should not use the formatter you pass to SHFMDB for other purposes, as `NSDateFormatter` is not thread-safe.
  */
 
 - (void)setDateFormat:(NSDateFormatter *)format;
@@ -1302,16 +1302,16 @@ typedef NS_ENUM(int, SqliteValueType) {
 
 /** Objective-C wrapper for `sqlite3_stmt`
  
- This is a wrapper for a SQLite `sqlite3_stmt`. Generally when using FMDB you will not need to interact directly with `FMStatement`, but rather with `<FMDatabase>` and `<FMResultSet>` only.
+ This is a wrapper for a SQLite `sqlite3_stmt`. Generally when using SHFMDB you will not need to interact directly with `SHFMStatement`, but rather with `<SHFMDatabase>` and `<SHFMResultSet>` only.
  
  ### See also
  
- - `<FMDatabase>`
- - `<FMResultSet>`
+ - `<SHFMDatabase>`
+ - `<SHFMResultSet>`
  - [`sqlite3_stmt`](http://www.sqlite.org/c3ref/stmt.html)
  */
 
-@interface FMStatement : NSObject {
+@interface SHFMStatement : NSObject {
     void *_statement;
     NSString *_query;
     long _useCount;
